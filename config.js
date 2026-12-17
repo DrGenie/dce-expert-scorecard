@@ -9,5 +9,5 @@ window.SCORECARD_CONFIG = {
   contactName: "Mesfin Genie, London School of Economics and Political Science",
   contactEmail: "",
   returnBy: "Friday 23 January 2027",
-  version: "2.4"
+  version: "2.5"
 };

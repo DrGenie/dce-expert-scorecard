@@ -30,7 +30,7 @@ window.SCORECARD_DATA = {
       { n: 12, name: "Certificate and CPD credit", desc: "What you receive at the end.", levels: ["No certificate", "Certificate of completion", "CPD credits accepted for licence renewal"] },
       { n: 13, name: "Assessment", desc: "What you must do to complete.", levels: ["None", "Attendance only", "Short quiz or assignment"] },
       { n: 23, name: "Career benefit", desc: "Effect on your career.", levels: ["None beyond the certificate", "Counts toward promotion", "Priority for further training or specialist places"] },
-      { n: 15, name: "Money paid or received", desc: "What you pay, or receive, to take part.", levels: ["You pay a fee (ETB 500 or USD 10 for the course)", "Free, no payment either way", "You receive an allowance of ETB 500 or USD 10 per day", "You receive an allowance of ETB 1,000 or USD 20 per day"] }
+      { n: 15, name: "Money paid or received", desc: "What you pay, or receive, to take part.", levels: ["You pay ETB 500 or USD 10 a month", "Free, no payment either way", "You receive ETB 500 or USD 10 a month", "You receive ETB 1,000 or USD 20 a month"] }
     ]}
   ],
   scales: [
@@ -39,8 +39,8 @@ window.SCORECARD_DATA = {
     { key: "rea", label: "Realistic where you work", help: ["Could not happen in my country", "Could happen, but rarely", "Happens in some programmes now", "Is common now, or could easily happen"] }
   ],
   amounts: {
-    ETH: { name: "Ethiopia", rows: ["A course fee of ETB 500 for a 3-month programme", "A daily allowance of ETB 500", "A daily allowance of ETB 1,000", "A monthly data bundle of about 4 GB (about ETB 210)"] },
-    SOM: { name: "Somaliland", rows: ["A course fee of USD 10 for a 3-month programme", "A daily allowance of USD 10", "A daily allowance of USD 20", "A monthly data bundle worth about USD 5"] }
+    ETH: { name: "Ethiopia", rows: ["Paying ETB 500 a month to take part", "Receiving an allowance of ETB 500 a month", "Receiving an allowance of ETB 1,000 a month", "A monthly data bundle of about 4 GB (about ETB 210)"] },
+    SOM: { name: "Somaliland", rows: ["Paying USD 10 a month to take part", "Receiving an allowance of USD 10 a month", "Receiving an allowance of USD 20 a month", "A monthly data bundle worth about USD 5"] }
   },
   combos: [
     "In-person workshop with a WhatsApp link, recordings, or a data bundle",

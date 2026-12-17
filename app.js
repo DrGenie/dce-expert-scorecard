@@ -51,8 +51,20 @@
   }
   function featureHead(f, showLevels) {
     return '<div class="fhead"><span class="fnum">' + f.n + '</span><div><h3>' + esc(f.name) + '</h3><p class="muted">' +
-      esc(f.desc) + "</p>" + (showLevels ? '<ul class="levels">' + f.levels.map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") + "</ul>" : "") +
-      "</div></div>";
+      esc(f.desc) + "</p>" +
+      "</div></div>" + (showLevels ? levelTiles(f) : "");
+  }
+  function icon(f, i, size) { return window.LEVEL_ICONS ? window.LEVEL_ICONS.svg(f.n, i, size || 40, "") : ""; }
+  function levelTiles(f) {
+    return '<ul class="tiles" aria-label="Options">' + f.levels.map(function (l, i) {
+      return '<li>' + icon(f, i, 40) + "<span>" + esc(l) + "</span></li>";
+    }).join("") + "</ul>";
+  }
+  function iconRadios(name, f, cur) {
+    return '<div class="choices icons" role="radiogroup">' + f.levels.map(function (o, i) {
+      var id = name + "_" + i;
+      return '<label class="opt" for="' + id + '"><input type="radio" id="' + id + '" name="' + name + '" value="' + esc(o) + '"' + (cur === o ? " checked" : "") + ">" + icon(f, i, 34) + "<span>" + esc(o) + "</span></label>";
+    }).join("") + "</div>";
   }
   function country() {
     var a1 = get("A1");
@@ -112,6 +124,21 @@
       [0, 1, 2, 3].map(function (i) {
         return "<tr><td><b>" + (i + 1) + "</b></td>" + D.scales.map(function (s) { return "<td>" + esc(s.help[i]) + "</td>"; }).join("") + "</tr>";
       }).join("") + "</tbody></table></div>";
+  });
+
+  step("What a choice task will look like", "", function () {
+    var rows = [[1, 2, 0], [8, 1, 0], [5, 1, 0], [14, 0, 1], [12, 2, 1], [15, 1, 3]];
+    return "<p>This is an example only. The features you keep will be used in the real survey, and the pairs of programmes will be produced by experimental design software. Each health professional will see eight tasks like this one.</p>" +
+      '<div class="task"><p class="task-q">Imagine you are offered a place on one of two training programmes for your current role. They differ only in the features shown. Which would you prefer?</p>' +
+      '<div class="ctab" role="table" aria-label="Example choice task"><div class="crow chead" role="row"><div role="columnheader">Feature</div><div role="columnheader">Programme A</div><div role="columnheader">Programme B</div></div>' +
+      rows.map(function (r) {
+        var f = byNum[r[0]];
+        return '<div class="crow" role="row"><div class="cfeat" role="rowheader">' + esc(f.name) + "</div>" +
+          [r[1], r[2]].map(function (li) { return '<div class="cell" role="cell">' + icon(f, li, 36) + "<span>" + esc(f.levels[li]) + "</span></div>"; }).join("") + "</div>";
+      }).join("") + "</div>" +
+      '<p class="sl">Question 1. Which of these two programmes would you prefer?</p><div class="choices inline demo"><span class="opt">Programme A</span><span class="opt">Programme B</span></div>' +
+      '<p class="sl">Question 2. If the programme you chose were offered to you in real life, would you take part?</p><div class="choices demo"><span class="opt">Yes, I would take part in the programme I chose</span><span class="opt">No, I would not take part in either programme</span></div>' +
+      '<p class="muted small">The second question lets people say they would join neither programme, after they have made a choice between the two. This is known as a dual-response design.</p></div>';
   });
 
   D.domains.forEach(function (d, di) {
@@ -240,7 +267,7 @@
       chosen.map(function (f) {
         var k = pad(f.n);
         return '<section class="fcard">' + featureHead(f, false) +
-          '<p class="sl">Option you expect most to prefer <span class="req">required</span></p>' + radios("F_pref_" + k, f.levels, get("F_pref_" + k)) +
+          '<p class="sl">Option you expect most to prefer <span class="req">required</span></p>' + iconRadios("F_pref_" + k, f, get("F_pref_" + k)) +
           '<p class="sl">Strength of that preference <span class="req">required</span></p>' + radios("F_str_" + k, ["Weak", "Moderate", "Strong"], get("F_str_" + k), "inline") +
           '<label class="sl" for="F_diff_' + k + '">Would doctors, nurses and midwives differ? How?</label>' + textarea("F_diff_" + k, get("F_diff_" + k), 2) +
           "</section>";

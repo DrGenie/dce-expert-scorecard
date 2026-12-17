@@ -26,6 +26,7 @@ Answers are saved in the browser as the expert goes, so they can close the page 
 | `style.css` | Layout and colours (light and dark) |
 | `config.js` | Contact details, return date, and the optional submission address |
 | `data.js` | Features, options, scales, amounts and combinations. Edit this file to change wording |
+| `level-icons.js` | Drawn icons for every option (shared with the main survey site) |
 | `app.js` | Page logic, checks, saving and export |
 | `google-sheet-Code.gs` | Optional Google Apps Script to collect answers in a Google Sheet |
 
