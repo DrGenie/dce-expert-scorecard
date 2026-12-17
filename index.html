@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expert scorecard: training programme features</title>
+<meta name="claude:search" content="An online expert scorecard for a discrete choice experiment on health professionals' training preferences in Ethiopia and Somaliland. Experts rate 23 programme features, share 100 points, check options and amounts, and flag implausible combinations. Plain multi-page research form with a progress bar.">
+<meta name="description" content="Expert scorecard for selecting attributes and levels for a discrete choice experiment on training preferences of health professionals in Ethiopia and Somaliland.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>new MutationObserver(function(){document.querySelectorAll(".stack td:not([data-l])").forEach(function(c){var i=0,p=c;while((p=p.previousElementSibling))i+=p.colSpan;var h=c.closest("table").rows[0].cells[i];c.dataset.l=h?h.textContent:""})}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <p class="study">ECHO or In-Person? Health Professionals' Preferences for Scalable Training in Ethiopia and Somaliland</p>
+    <h1>Expert scorecard: features of training programmes</h1>
+    <div class="progress" aria-hidden="true"><div id="bar"></div></div>
+    <p class="steplabel"><span id="steplabel"></span> <a href="#" id="restart">Back to start</a></p>
+  </div>
+</header>
+<main class="wrap" id="main" aria-live="polite"></main>
+<footer class="wrap nav">
+  <p id="msg" class="msg" role="alert"></p>
+  <div class="row">
+    <button class="btn" id="back" type="button">Back</button>
+    <button class="btn primary" id="next" type="button">Next</button>
+  </div>
+  <p class="foot">London School of Economics and Political Science, with partners in Ethiopia and Somaliland. Version 2.1, December 2026.</p>
+</footer>
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
