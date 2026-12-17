@@ -10,7 +10,10 @@
   var ordered = ALL.slice().sort(function (a, b) { return a.n - b.n; });
 
   /* ---------- state ---------- */
-  var S = load() || { step: 0, a: {}, started: new Date().toString() };
+  function newState() { return { step: 0, a: {}, started: new Date().toString(), t0: Date.now(), rid: "R" + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase() }; }
+  var S = load() || newState();
+  if (!S.rid) S.rid = newState().rid;
+  if (!S.t0) S.t0 = Date.now();
   function load() {
     try {
       var h = window.claude && window.claude.hot && window.claude.hot.data;
@@ -68,11 +71,11 @@
   function step(title, part, render, check) { steps.push({ title: title, part: part, render: render, check: check || function () { return ""; } }); }
 
   step("Welcome", "", function () {
-    return '<p class="lead">Thank you for agreeing to help with this study. It is run by a team at the London School of Economics and Political Science with partners in Ethiopia and Somaliland, and has ethics approval from LSE.</p>' +
+    return '<p class="lead">Thank you for agreeing to advise on this study. It is run by a team at the London School of Economics and Political Science with partners in Ethiopia and Somaliland, and has ethics approval from LSE.</p>' +
       "<p>We plan to survey doctors, nurses and midwives about the kind of training they would choose to take part in. Each person will compare pairs of training programmes that differ in a few features, such as how sessions are delivered, when they happen, and whether they lead to CPD credit. Their choices will show which features matter most and what they would give up to get them.</p>" +
       "<p>The survey can only show six or seven features at a time. From published studies, the SPACES-ECHO programme in Somaliland and policy documents, we have drawn up 23 possible features. We would like your judgement on which to keep, and whether the options under each feature are realistic where you work.</p>" +
-      '<div class="parts"><div><b>A</b>About you</div><div><b>B</b>Rate each feature</div><div><b>C</b>Share 100 points</div><div><b>D</b>Check the options and amounts</div><div><b>E</b>Combinations that do not make sense</div><div><b>F</b>Expected preferences</div><div><b>G</b>Other comments</div></div>' +
-      "<p>It takes about 30 to 35 minutes. Your answers are kept in this browser as you go, so you can close the page and return later on the same device. Questions marked <span class=\"req\">required</span> must be answered; all others may be skipped.</p>" +
+      '<ol class="parts" type="A"><li>About you <span>(2 minutes)</span></li><li>Rate each feature on three scales <span>(10 minutes)</span></li><li>Share 100 points among the features <span>(5 minutes)</span></li><li>Check the options and the proposed amounts of money <span>(8 minutes)</span></li><li>Combinations of options that do not make sense <span>(3 minutes)</span></li><li>Which options you expect health professionals to prefer <span>(5 minutes)</span></li><li>Other comments</li></ol>' +
+      (C.returnBy ? "<p><b>Please complete it by " + esc(C.returnBy) + ".</b></p>" : "") + "<p>It takes about 30 to 35 minutes. Your answers are kept in this browser as you go, so you can close the page and return later on the same device. Questions marked <span class=\"req\">required</span> must be answered; all others may be skipped.</p>" +
       "<p>We will report answers only as group summaries and will not name you. A feature goes forward if at least 78% of experts rate it 3 or 4 for relevance and it receives high average points. Where experts disagree, we may send a short second round showing the group results.</p>" +
       '<div class="q"><p class="qt">Do you agree to take part in this expert consultation? <span class="req">required</span></p>' +
       radios("CONSENT", ["Yes, I agree to take part", "No, I do not wish to take part"], get("CONSENT")) + "</div>";
@@ -86,14 +89,19 @@
       var cur = get(q.id);
       return '<div class="q"><p class="qt">' + esc(q.q) + (q.req ? ' <span class="req">required</span>' : "") + "</p>" +
         radios(q.id, q.opts, cur) +
-        (q.other ? '<input type="text" class="other" id="' + q.id + '_other" name="' + q.id + '_other" placeholder="If other, please specify" value="' + esc(get(q.id + "_other")) + '">' : "") +
+        (q.other ? '<input type="text" class="other" id="' + q.id + '_other" name="' + q.id + '_other" placeholder="Please specify" value="' + esc(get(q.id + "_other")) + '"' + (cur === "Other" ? "" : " hidden") + '>' : "") +
         "</div>";
     }).join("") +
       '<div class="q"><p class="qt">If you are willing to take part in a short second round, please give your email address. We will use it only to send you the second round.</p>' +
       '<input type="email" id="A8" name="A8" value="' + esc(get("A8")) + '" placeholder="name@example.org"></div>';
   }, function () {
     var miss = D.about.filter(function (q) { return q.req && !get(q.id); });
-    return miss.length ? "Please answer all required questions in Part A." : "";
+    if (miss.length) return "Please answer all required questions in Part A.";
+    var oth = D.about.filter(function (q) { return q.other && get(q.id) === "Other" && !String(get(q.id + "_other")).trim(); });
+    if (oth.length) return "You chose Other. Please say what you mean in the box below that question.";
+    var em = String(get("A8")).trim();
+    if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return "The email address does not look complete. Please check it or leave it blank.";
+    return "";
   });
 
   step("How the features fit together", "", function () {
@@ -108,13 +116,13 @@
 
   D.domains.forEach(function (d, di) {
     step(d.name, "Part B (" + (di + 1) + " of 4)", function () {
-      return '<p class="muted">For each feature, give a score from 1 to 4 on each scale, then say whether we should keep, change or drop it. Please judge the feature as a whole; Part D asks about the options. Relevance is required.</p>' +
+      return '<p class="muted">For each feature, give a score from 1 to 4 on each scale, then say whether we should keep, change or drop it. Please judge the feature as a whole. Part D asks about the options. If you choose Change, tell us what to change in the comments box.</p>' +
         d.features.map(function (f) {
           var k = pad(f.n);
-          return '<section class="card">' + featureHead(f, true) +
+          return '<section class="fcard">' + featureHead(f, true) +
             D.scales.map(function (s) {
               var name = "B_" + s.key + "_" + k;
-              return '<div class="scale"><p class="sl">' + esc(s.label) + (s.key === "rel" ? ' <span class="req">required</span>' : "") + "</p>" +
+              return '<div class="scale"><p class="sl">' + esc(s.label) + ' <span class="req">required</span></p>' +
                 '<div class="pills">' + [1, 2, 3, 4].map(function (v, i) {
                   var id = name + "_" + v;
                   return '<label for="' + id + '" title="' + esc(s.help[i]) + '"><input type="radio" id="' + id + '" name="' + name + '" value="' + v + '"' +
@@ -126,8 +134,11 @@
             "</section>";
         }).join("");
     }, function () {
-      var miss = d.features.filter(function (f) { return !get("B_rel_" + pad(f.n)); });
-      return miss.length ? "Please give a relevance score for: " + miss.map(function (f) { return f.name; }).join(", ") + "." : "";
+      var miss = d.features.filter(function (f) { var k = pad(f.n); return !get("B_rel_" + k) || !get("B_pol_" + k) || !get("B_rea_" + k); });
+      if (miss.length) return "Please give all three scores for: " + miss.map(function (f) { return f.name; }).join(", ") + ".";
+      var ch = d.features.filter(function (f) { var k = pad(f.n); return get("B_kcd_" + k) === "Change" && !String(get("B_com_" + k)).trim(); });
+      if (ch.length) return "You chose Change for " + ch.map(function (f) { return f.name; }).join(", ") + ". Please say what should change in the comments box.";
+      return "";
     });
   });
 
@@ -144,7 +155,7 @@
         return '<label class="prow" for="' + id + '"><span class="fnum s">' + f.n + "</span><span>" + esc(f.name) + '</span><input type="number" inputmode="numeric" min="0" max="100" step="1" id="' + id + '" name="' + id + '" value="' + esc(get(id)) + '"></label>';
       }).join("") +
       '<label class="prow" for="C1_other"><span class="fnum s">+</span><span>Other feature you described in Part B</span><input type="number" inputmode="numeric" min="0" max="100" step="1" id="C1_other" name="C1_other" value="' + esc(get("C1_other")) + '"></label></div>' +
-      '<div class="q"><p class="qt">Which three features would you drop first? Choose up to three.</p><div class="choices cols">' +
+      '<div class="q"><p class="qt">Which three features would you drop first? Choose up to three.</p><p class="muted small" id="C2_count"></p><div class="choices cols">' +
       ordered.map(function (f) {
         var id = "C2_" + pad(f.n), on = get(id) === true;
         return '<label class="opt" for="' + id + '"><input type="checkbox" id="' + id + '" name="' + id + '"' + (on ? " checked" : "") + "><span>" + f.n + ". " + esc(f.name) + "</span></label>";
@@ -152,6 +163,7 @@
   }, function () {
     var t = pointsTotal();
     if (t !== 100) return "The points add up to " + t + ". Please adjust them so the total is 100.";
+    if ((Number(get("C1_other")) || 0) > 0 && !String(get("B_other")).trim()) return "You gave points to another feature, but did not describe one in Part B. Please go back and describe it, or move those points.";
     var c2 = ordered.filter(function (f) { return get("C2_" + pad(f.n)) === true; }).length;
     if (c2 > 3) return "Please choose no more than three features to drop.";
     return "";
@@ -162,7 +174,7 @@
       return '<p class="muted">Good options are realistic, clearly different from each other, and far enough apart that people must make real trade-offs. Please check the options for the features you think matter. You may leave any feature blank.</p>' +
         d.features.map(function (f) {
           var k = pad(f.n);
-          return '<section class="card">' + featureHead(f, true) +
+          return '<section class="fcard">' + featureHead(f, true) +
             '<div class="scale"><p class="sl">Are all options realistic where you work?</p>' + radios("D_real_" + k, ["Yes", "No", "Unsure"], get("D_real_" + k), "inline") + "</div>" +
             '<div class="scale"><p class="sl">Is the range wide enough to force a trade-off?</p>' + radios("D_range_" + k, ["Yes", "No", "Unsure"], get("D_range_" + k), "inline") + "</div>" +
             '<label class="sl" for="D_sug_' + k + '">Option you would add, remove or reword</label>' + textarea("D_sug_" + k, get("D_sug_" + k), 2) +
@@ -205,12 +217,12 @@
 
   step("Features that matter most", "Part F", function () {
     if (!S.fPrefilled) {
-      var top = ordered.filter(function (f) { return (Number(get("C1_" + pad(f.n))) || 0) > 0; })
+      var top = ordered.filter(function (f) { return (Number(get("C1_" + pad(f.n))) || 0) > 0 && get("C2_" + pad(f.n)) !== true; })
         .sort(function (a, b) { return (Number(get("C1_" + pad(b.n))) || 0) - (Number(get("C1_" + pad(a.n))) || 0); }).slice(0, 10);
       top.forEach(function (f) { set("F0_" + pad(f.n), true); });
       S.fPrefilled = true; save();
     }
-    return "<p>Which features do you think matter most to health professionals where you work? Choose up to ten. We have ticked the ones you gave most points to in Part C; change them if you wish. On the next page we ask which option you expect them to prefer for each.</p>" +
+    return "<p>Which features do you think matter most to health professionals where you work? Choose up to ten. We have ticked the ones you gave most points to in Part C. You can change them. On the next page we ask which option you expect them to prefer for each.</p><p class=\"muted small\" id=\"F0_count\"></p>" +
       '<div class="choices cols">' + ordered.map(function (f) {
         var id = "F0_" + pad(f.n);
         return '<label class="opt" for="' + id + '"><input type="checkbox" id="' + id + '" name="' + id + '"' + (get(id) === true ? " checked" : "") + "><span>" + f.n + ". " + esc(f.name) + "</span></label>";
@@ -224,16 +236,21 @@
 
   step("What do you expect health professionals to prefer?", "Part F", function () {
     var chosen = ordered.filter(function (f) { return get("F0_" + pad(f.n)) === true; });
-    return "<p>For each feature, which option do you expect most health professionals where you work to prefer, and how strong is that preference? There are no right answers; we are asking for your expectation.</p>" +
+    return "<p>For each feature, which option do you expect most health professionals where you work to prefer, and how strong is that preference? There are no right or wrong answers.</p>" +
       chosen.map(function (f) {
         var k = pad(f.n);
-        return '<section class="card">' + featureHead(f, false) +
-          '<p class="sl">Option you expect most to prefer</p>' + radios("F_pref_" + k, f.levels, get("F_pref_" + k)) +
-          '<p class="sl">Strength of that preference</p>' + radios("F_str_" + k, ["Weak", "Moderate", "Strong"], get("F_str_" + k), "inline") +
+        return '<section class="fcard">' + featureHead(f, false) +
+          '<p class="sl">Option you expect most to prefer <span class="req">required</span></p>' + radios("F_pref_" + k, f.levels, get("F_pref_" + k)) +
+          '<p class="sl">Strength of that preference <span class="req">required</span></p>' + radios("F_str_" + k, ["Weak", "Moderate", "Strong"], get("F_str_" + k), "inline") +
           '<label class="sl" for="F_diff_' + k + '">Would doctors, nurses and midwives differ? How?</label>' + textarea("F_diff_" + k, get("F_diff_" + k), 2) +
           "</section>";
       }).join("");
   });
+
+  steps[steps.length - 1].check = function () {
+    var miss = ordered.filter(function (f) { var k = pad(f.n); return get("F0_" + k) === true && (!get("F_pref_" + k) || !get("F_str_" + k)); });
+    return miss.length ? "Please choose an option and a strength for: " + miss.map(function (f) { return f.name; }).join(", ") + "." : "";
+  };
 
   step("Other comments", "Part G", function () {
     return '<div class="q"><p class="qt">We have split Project ECHO into its parts (online delivery, case discussion, mentoring, peer network and who leads). Do you agree with this approach?</p>' +
@@ -244,10 +261,13 @@
 
   step("Send your answers", "", function () {
     var t = pointsTotal(), rated = ALL.filter(function (f) { return get("B_rel_" + pad(f.n)); }).length;
+    var contact = C.contactEmail ? " If you have any questions, please contact " + esc(C.contactName || "the study team") + " at <b>" + esc(C.contactEmail) + "</b>." : "";
+    var saveBtns = '<div class="row"><button class="btn' + (C.endpoint ? "" : " primary") + '" id="dl-csv" type="button">Save a copy (CSV)</button><button class="btn" id="dl-json" type="button">Save as JSON</button><button class="btn" id="copy" type="button">Copy answers</button></div>';
     var send = C.endpoint ?
-      '<p>Press <b>Submit</b> to send your answers to the study team.</p><div class="row"><button class="btn primary" id="submit" type="button">Submit</button></div>' :
-      '<p>Please save your answers as a file and email it to the study team at <b>' + esc(C.contactEmail || "") + "</b>" + (C.returnBy ? " by " + esc(C.returnBy) : "") + ".</p>" +
-      '<div class="row"><button class="btn primary" id="dl-csv" type="button">Save as spreadsheet (CSV)</button><button class="btn" id="dl-json" type="button">Save as JSON</button><button class="btn" id="copy" type="button">Copy answers</button></div>' +
+      (S.sent ? '<p><b>Your answers were sent on ' + esc(S.sent) + '.</b> You do not need to send them again.' + contact + '</p>' :
+        '<p>Press <b>Submit</b> to send your answers to the study team.' + contact + '</p><div class="row"><button class="btn primary" id="submit" type="button">Submit</button></div>') +
+      '<p class="muted small">You can also keep a copy for your own records.</p>' + saveBtns :
+      '<p>Please save your answers as a file and email it to the study team' + (C.contactEmail ? " at <b>" + esc(C.contactEmail) + "</b>" : "") + (C.returnBy ? " by " + esc(C.returnBy) : "") + ".</p>" + saveBtns +
       '<p class="muted small">If saving does not work in your browser, use Copy answers and paste them into an email.</p>';
     return '<div class="summary"><div><strong>' + rated + "</strong><span>of 23 features rated</span></div><div><strong>" + t + "</strong><span>of 100 points shared</span></div><div><strong>" +
       ordered.filter(function (f) { return get("F0_" + pad(f.n)) === true; }).length + "</strong><span>features in Part F</span></div></div>" +
@@ -262,9 +282,9 @@
 
   /* ---------- export ---------- */
   function rowData() {
-    var r = { version: C.version || "", started: S.started || "", saved: new Date().toString() };
+    var r = { respondent_id: S.rid, version: C.version || "", started: S.started || "", saved: new Date().toString(), minutes: Math.round((Date.now() - (S.t0 || Date.now())) / 60000) };
     r.CONSENT = get("CONSENT");
-    D.about.forEach(function (q) { r[q.id] = get(q.id); if (q.other) r[q.id + "_other"] = get(q.id + "_other"); });
+    D.about.forEach(function (q) { r[q.id] = get(q.id); if (q.other) r[q.id + "_other"] = get(q.id) === "Other" ? get(q.id + "_other") : ""; });
     r.A8 = get("A8");
     ordered.forEach(function (f) {
       var k = pad(f.n);
@@ -282,7 +302,8 @@
     r.E2 = get("E2");
     ordered.forEach(function (f) {
       var k = pad(f.n); r["F0_" + k] = get("F0_" + k) === true ? 1 : 0;
-      r["F_pref_" + k] = get("F_pref_" + k); r["F_str_" + k] = get("F_str_" + k); r["F_diff_" + k] = get("F_diff_" + k);
+      var on = get("F0_" + k) === true;
+      r["F_pref_" + k] = on ? get("F_pref_" + k) : ""; r["F_str_" + k] = on ? get("F_str_" + k) : ""; r["F_diff_" + k] = on ? get("F_diff_" + k) : "";
     });
     r.G1 = get("G1"); r.G2 = get("G2"); r.G3 = get("G3");
     return r;
@@ -332,13 +353,23 @@
     main.querySelectorAll("input[type=radio]").forEach(function (el) {
       el.addEventListener("change", function () {
         set(el.name, el.value);
+        var ob = document.getElementById(el.name + "_other");
+        if (ob) { ob.hidden = el.value !== "Other"; if (!ob.hidden) ob.focus(); }
         var hint = main.querySelector('.hint[data-for="' + el.name + '"]');
         if (hint) { var sc = D.scales.filter(function (s) { return el.name.indexOf("B_" + s.key + "_") === 0; })[0]; if (sc) hint.textContent = sc.help[Number(el.value) - 1]; }
       });
     });
+    function limit(prefix, max) {
+      var boxes = main.querySelectorAll('input[type=checkbox][name^="' + prefix + '"]');
+      if (!boxes.length) return;
+      var n = 0; boxes.forEach(function (b) { if (b.checked) n++; });
+      boxes.forEach(function (b) { b.disabled = !b.checked && n >= max; b.closest(".opt").classList.toggle("off", b.disabled); });
+      var c = document.getElementById(prefix + "count"); if (c) c.textContent = n + " of " + max + " chosen";
+    }
     main.querySelectorAll("input[type=checkbox]").forEach(function (el) {
-      el.addEventListener("change", function () { set(el.name, el.checked); });
+      el.addEventListener("change", function () { set(el.name, el.checked); limit("C2_", 3); limit("F0_", 10); });
     });
+    limit("C2_", 3); limit("F0_", 10);
     main.querySelectorAll("input[type=text],input[type=email],textarea:not([readonly])").forEach(function (el) {
       el.addEventListener("input", function () { set(el.name, el.value); });
     });
@@ -365,12 +396,12 @@
     if ((el = document.getElementById("submit"))) el.onclick = function () {
       el.disabled = true; status("Sending...");
       fetch(C.endpoint, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(rowData()) })
-        .then(function () { S.sent = true; S.step = steps.length - 1; save(); render(); })
+        .then(function () { S.sent = new Date().toLocaleString(); S.step = steps.length - 1; save(); render(); })
         .catch(function () { el.disabled = false; status("Sending failed. Please check your connection and try again."); });
     };
     if ((el = document.getElementById("clear"))) el.onclick = function () {
       try { localStorage.removeItem(KEY); } catch (e) {}
-      S = { step: 0, a: {}, started: new Date().toString() }; render();
+      S = newState(); save(); render();
     };
   }
 
