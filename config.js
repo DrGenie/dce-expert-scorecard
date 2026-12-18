@@ -6,8 +6,8 @@
    returnBy: shown on the first page. Two weeks per round, with reminders on days 7 and 12. */
 window.SCORECARD_CONFIG = {
   endpoint: "",
-  contactName: "Mesfin Genie, London School of Economics and Political Science",
-  contactEmail: "",
+  contactName: "Mesfin Genie",
+  contactEmail: "mesfin.genie@newcastle.edu.au",
   returnBy: "Friday 23 January 2027",
-  version: "2.5"
+  version: "3.0"
 };

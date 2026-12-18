@@ -54,12 +54,8 @@ window.SCORECARD_DATA = {
     "One in-person skills day with a fully online course"
   ],
   about: [
-    { id: "A1", q: "Which country do you mainly work in?", opts: ["Ethiopia", "Somaliland", "Both Ethiopia and Somaliland", "Other"], other: true, req: true },
-    { id: "A2", q: "What is your current main role?", opts: ["Clinician", "Educator or trainer", "Researcher", "Ministry of health or regulator", "NGO or programme manager", "Other"], other: true, req: true },
-    { id: "A3", q: "What is your profession?", opts: ["Doctor", "Nurse", "Midwife", "Health officer", "Other"], other: true, req: true },
-    { id: "A4", q: "How many years of experience do you have in your field?", opts: ["Under 5", "5 to 10", "11 to 20", "Over 20"], req: true },
-    { id: "A5", q: "What is your experience with online training or tele-mentoring?", opts: ["I have led or run such training", "I have taken part in such training", "Neither"], req: true },
-    { id: "A6", q: "Have you taken part in SPACES-ECHO or another Project ECHO programme?", opts: ["Yes, as a participant", "Yes, as a presenter or organiser", "No"], req: true },
-    { id: "A7", q: "What is your experience with discrete choice experiments?", opts: ["I have designed one", "I know the method", "None"], req: true }
+    { id: "A1", q: "Which country do you mainly work in?", opts: ["Ethiopia", "Somaliland", "Both", "Other"], other: true },
+    { id: "A2", q: "What is your main role?", opts: ["Clinician", "Educator or trainer", "Researcher", "Ministry of health or regulator", "NGO or programme manager", "Other"], other: true },
+    { id: "A3", q: "Have you taken part in or run online training or tele-mentoring, such as Project ECHO?", opts: ["Yes, I have run or led it", "Yes, as a participant", "No"] }
   ]
 };

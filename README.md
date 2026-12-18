@@ -4,19 +4,16 @@ Online scorecard used to select attributes and levels for a discrete choice expe
 
 Study: *ECHO or In-Person? Health Professionals' Preferences for Scalable Training in Ethiopia and Somaliland: A Discrete Choice Experiment*. London School of Economics and Political Science, with partners in Ethiopia and Somaliland.
 
-## What experts do
+## What experts do (10 to 15 minutes)
 
 | Part | Task |
 | --- | --- |
-| A | Background questions |
-| B | Rate 23 features on relevance, whether policy can change them, and realism (1 to 4), and say keep, change or drop |
-| C | Share 100 points among the features |
-| D | Check the options under each feature and the proposed money amounts |
-| E | Flag combinations of options that should never appear together |
-| F | Say which option they expect health professionals to prefer, for up to ten features |
-| G | Other comments |
+| A | Three background questions, and an optional email for round 2 |
+| B | Rate how much each of 23 features would affect the decision to join (1 to 4), with optional comments |
+| C | Pick the seven features that matter most |
+| D | Check the money amounts, and any other comments |
 
-Answers are saved in the browser as the expert goes, so they can close the page and return on the same device.
+Answers are saved in the browser as the expert goes.
 
 ## Files
 
@@ -66,7 +63,7 @@ Each submission is one row, with one column per question code (for example `B_re
 
 ## Analysis
 
-For each feature, compute the share of experts scoring 3 or 4 on each scale (item content validity index) and the mean points from Part C. Features with relevance of at least 0.78 and high mean points go forward. Part E answers inform the constraints in the Ngene design, and Part F answers inform the signs of the design priors.
+For each feature, compute the share of experts scoring 3 or 4 (item content validity index) and the share choosing it in their top seven. Features with an index of at least 0.78 and frequent top-seven picks go forward.
 
 ## Suggested timeline for each round
 
@@ -83,9 +80,6 @@ Two reminders a week apart is standard practice in expert and Delphi surveys and
 ## Checks built into the form
 
 - Consent: answering No ends the form.
-- Part A: Other needs a description; the email must look complete if given.
-- Part B: all three scores are required for every feature; choosing Change requires a comment.
-- Part C: points must total 100; points for another feature need a description in Part B; at most three features to drop.
-- Part D: amount questions show Ethiopia, Somaliland or both, based on the country in Part A.
-- Part F: pre-ticks the features with most points (leaving out any marked to drop); at most ten; an option and strength are required for each.
-- Export: Part F answers are kept only for features still ticked.
+- Part A: all questions required; Other needs a description; the email must look complete if given.
+- Part B: every feature needs a rating.
+- Part C: exactly seven features; the boxes lock at seven.
