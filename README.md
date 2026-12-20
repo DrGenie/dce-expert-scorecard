@@ -8,7 +8,7 @@ Study: *ECHO or In-Person? Health Professionals' Preferences for Scalable Traini
 
 | Part | Task |
 | --- | --- |
-| A | Three background questions, and an optional email for round 2 |
+| A | Three background questions |
 | B | Rate how much each of 23 features would affect the decision to join (1 to 4), with optional comments |
 | C | Pick the seven features that matter most |
 | D | Check the money amounts, and any other comments |
@@ -65,21 +65,19 @@ Each submission is one row, with one column per question code (for example `B_re
 
 For each feature, compute the share of experts scoring 3 or 4 (item content validity index) and the share choosing it in their top seven. Features with an index of at least 0.78 and frequent top-seven picks go forward.
 
-## Suggested timeline for each round
+## Suggested timeline
 
-| Day | Step |
+| Date | Step |
 | --- | --- |
-| 0 (Friday 9 January 2027) | Send the invitation with the link. This avoids Ethiopian Christmas (7 January) |
-| 7 | First reminder to those who have not replied |
-| 12 | Second, short reminder |
-| 14 (Friday 23 January 2027) | Round closes |
-| About 2 weeks later | Round 2, for features with relevance scores between 0.5 and 0.78 only |
-
-Two reminders a week apart is standard practice in expert and Delphi surveys and usually lifts response more than a longer deadline.
+| By Wednesday 23 December 2026 | Send the invitation with the link |
+| Friday 9 January 2027 | First reminder to those who have not replied (after Ethiopian Christmas on 7 January) |
+| Monday 19 January 2027 | Second, short reminder |
+| Friday 23 January 2027 | Scorecard closes |
+| After closing | The study team decides any feature rated 3 or 4 by between 50% and 78% of experts in a short call. There is no second round |
 
 ## Checks built into the form
 
 - Consent: answering No ends the form.
-- Part A: all questions required; Other needs a description; the email must look complete if given.
+- Part A: all questions required; Other needs a description.
 - Part B: every feature needs a rating.
 - Part C: exactly seven features; the boxes lock at seven.

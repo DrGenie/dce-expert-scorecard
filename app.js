@@ -89,7 +89,7 @@
       "<p>We have drawn up 23 possible features from published studies, the SPACES-ECHO programme and policy documents. We need your help to choose the ones that matter most.</p>" +
       '<ol class="parts" type="A"><li>About you</li><li>Rate how much each feature matters</li><li>Pick the seven that matter most</li><li>Any comments</li></ol>' +
       (C.returnBy ? "<p>It takes about 10 to 15 minutes. <b>Please complete it by " + esc(C.returnBy) + ".</b> Your answers are kept in this browser, so you can stop and come back on the same device.</p>" : "") +
-      "<p>We will report answers only as group summaries and will not name you." + (C.contactEmail ? " Questions: <b>" + esc(C.contactEmail) + "</b>." : "") + "</p>" +
+      "<p>There is one round only. We will report answers only as group summaries and will not name you." + (C.contactEmail ? " Questions: <b>" + esc(C.contactEmail) + "</b>." : "") + "</p>" +
       '<div class="q"><p class="qt">Do you agree to take part? <span class="req">required</span></p>' +
       radios("CONSENT", ["Yes, I agree to take part", "No, I do not wish to take part"], get("CONSENT")) + "</div>";
   }, function () { return get("CONSENT") ? "" : "Please answer the consent question."; });
@@ -100,12 +100,10 @@
       return '<div class="q"><p class="qt">' + esc(q.q) + ' <span class="req">required</span></p>' + radios(q.id, q.opts, cur) +
         (q.other ? '<input type="text" class="other" id="' + q.id + '_other" name="' + q.id + '_other" placeholder="Please specify" value="' + esc(get(q.id + "_other")) + '"' + (cur === "Other" ? "" : " hidden") + ">" : "") + "</div>";
     }).join("") +
-      '<div class="q"><p class="qt">Email address, if you are willing to take part in a short second round (optional)</p><input type="email" id="A8" name="A8" value="' + esc(get("A8")) + '"></div>';
+      '';
   }, function () {
     if (D.about.some(function (q) { return !get(q.id); })) return "Please answer all questions in Part A.";
     if (D.about.some(function (q) { return q.other && get(q.id) === "Other" && !String(get(q.id + "_other")).trim(); })) return "You chose Other. Please say what you mean in the box below that question.";
-    var em = String(get("A8")).trim();
-    if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return "The email address does not look complete. Please check it or leave it blank.";
     return "";
   });
 
@@ -161,13 +159,14 @@
 
   step("Send your answers", "", function () {
     var contact = C.contactEmail ? " Questions: <b>" + esc(C.contactEmail) + "</b>." : "";
-    var saveBtns = '<div class="row"><button class="btn' + (C.endpoint ? "" : " primary") + '" id="dl-csv" type="button">Save answers (CSV)</button><button class="btn" id="copy" type="button">Copy answers</button></div>';
+    var saveBtns = '<div class="row"><button class="btn" id="dl-csv" type="button">Download file (CSV)</button><button class="btn" id="copy" type="button">Copy answers</button></div>';
+    var mailBtn = '<div class="row"><button class="btn primary" id="mail" type="button">Send by email</button></div>';
     var send = C.endpoint ?
       (S.sent ? "<p><b>Your answers were sent on " + esc(S.sent) + ".</b>" + contact + "</p>" :
         '<p>Press <b>Submit</b> to send your answers.' + contact + '</p><div class="row"><button class="btn primary" id="submit" type="button">Submit</button></div>') +
       '<p class="muted small">You can also keep a copy.</p>' + saveBtns :
-      "<p>Please save your answers and email the file to <b>" + esc(C.contactEmail || "the study team") + "</b>" + (C.returnBy ? " by " + esc(C.returnBy) : "") + ".</p>" + saveBtns +
-      '<p class="muted small">If saving does not work, press Copy answers and paste them into an email.</p>';
+      "<p>Press <b>Send by email</b>. Your email app will open with a message to <b>" + esc(C.contactEmail || "the study team") + "</b> that already contains your answers. Check it and press send" + (C.returnBy ? ", by " + esc(C.returnBy) : "") + ".</p>" + mailBtn +
+      '<p class="muted small">If no email app opens, or you prefer to attach a file, download your answers and attach the file to an email to ' + esc(C.contactEmail || "the study team") + ".</p>" + saveBtns;
     return send + '<p id="status" class="status" role="status"></p><textarea id="copybox" class="copybox" rows="6" readonly aria-label="Your answers"></textarea>';
   });
 
@@ -181,11 +180,25 @@
     var r = { respondent_id: S.rid, version: C.version || "", started: S.started || "", saved: new Date().toString(), minutes: Math.round((Date.now() - (S.t0 || Date.now())) / 60000) };
     r.CONSENT = get("CONSENT");
     D.about.forEach(function (q) { r[q.id] = get(q.id); if (q.other) r[q.id + "_other"] = get(q.id) === "Other" ? get(q.id + "_other") : ""; });
-    r.A8 = get("A8");
     ordered.forEach(function (f) { var k = pad(f.n); r["B_rel_" + k] = get("B_rel_" + k); r["B_com_" + k] = get("B_com_" + k); });
     ordered.forEach(function (f) { r["C_top7_" + pad(f.n)] = get("C2_" + pad(f.n)) === true ? 1 : 0; });
     r.D7 = get("D7"); r.G3 = get("G3");
     return r;
+  }
+  function mailBody() {
+    var L = ["Expert scorecard answers", "Respondent: " + S.rid + "  Version: " + (C.version || ""), ""];
+    L.push("Country: " + get("A1") + (get("A1") === "Other" ? " (" + get("A1_other") + ")" : ""));
+    L.push("Role: " + get("A2") + (get("A2") === "Other" ? " (" + get("A2_other") + ")" : ""));
+    L.push("Online training experience: " + get("A3"), "", "Ratings (1 to 4):");
+    ordered.forEach(function (f) {
+      var k = pad(f.n), c = String(get("B_com_" + k)).trim();
+      L.push(f.name + ": " + get("B_rel_" + k) + (c ? "  Comment: " + c : ""));
+    });
+    L.push("", "Top seven: " + ordered.filter(function (f) { return get("C2_" + pad(f.n)) === true; }).map(function (f) { return f.name; }).join(", "));
+    L.push("", "Money amounts realistic: " + get("D7"));
+    if (String(get("G3")).trim()) L.push("Other comments: " + get("G3"));
+    L.push("", "Data line (please leave):", JSON.stringify(rowData()));
+    return L.join("\n");
   }
   function toCSV(r) {
     var keys = Object.keys(r);
@@ -265,6 +278,16 @@
     var tb = document.getElementById("totalbox");
     if (tb) { var t0 = pointsTotal(); tb.className = "total" + (t0 === 100 ? " ok" : t0 > 100 ? " over" : ""); }
     var el;
+    if ((el = document.getElementById("mail"))) el.onclick = function () {
+      var body = mailBody(), subj = "Expert scorecard answers " + S.rid;
+      var url = "mailto:" + encodeURIComponent(C.contactEmail || "") + "?subject=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(body);
+      if (navigator.clipboard) navigator.clipboard.writeText(body).catch(function () {});
+      if (url.length > 7500) {
+        url = "mailto:" + encodeURIComponent(C.contactEmail || "") + "?subject=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent("My answers are pasted below.\n\n");
+        status("Your answers are long, so they have been copied. Paste them into the email that opens (Ctrl+V, or press and hold on a phone).");
+      } else status("Your email app should now open. If it does not, use Download file and attach it to an email to " + (C.contactEmail || "the study team") + ".");
+      window.location.href = url;
+    };
     if ((el = document.getElementById("dl-csv"))) el.onclick = function () { download("scorecard-answers-" + stamp() + ".csv", toCSV(rowData()), "text/csv"); };
     if ((el = document.getElementById("dl-json"))) el.onclick = function () { download("scorecard-answers-" + stamp() + ".json", JSON.stringify(rowData(), null, 2), "application/json"); };
     if ((el = document.getElementById("copy"))) el.onclick = function () {

@@ -9,5 +9,5 @@ window.SCORECARD_CONFIG = {
   contactName: "Mesfin Genie",
   contactEmail: "mesfin.genie@newcastle.edu.au",
   returnBy: "Friday 23 January 2027",
-  version: "3.0"
+  version: "3.2"
 };
