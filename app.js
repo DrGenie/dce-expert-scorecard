@@ -108,7 +108,7 @@
   });
 
   step("How the survey will look", "", function () {
-    var rows = [[1, 2, 0], [8, 1, 0], [5, 1, 0], [14, 0, 1], [12, 2, 1], [15, 1, 3]];
+    var rows = [[1, 3, 0], [8, 1, 0], [5, 1, 0], [14, 0, 1], [12, 2, 1], [15, 1, 3]];
     return "<p>Here is an example of one choice in the survey. The features you rate highly will be the ones shown.</p>" +
       '<div class="task"><div class="ctab" role="table" aria-label="Example choice task"><div class="crow chead" role="row"><div role="columnheader">Feature</div><div role="columnheader">Programme A</div><div role="columnheader">Programme B</div></div>' +
       rows.map(function (r) {
@@ -117,7 +117,7 @@
           [r[1], r[2]].map(function (li) { return '<div class="cell" role="cell">' + icon(f, li, 36) + "<span>" + esc(f.levels[li]) + "</span></div>"; }).join("") + "</div>";
       }).join("") + "</div>" +
       '<p class="muted small">Respondents choose A or B, then say whether they would actually take part in the one they chose.</p></div>' +
-      '<p>We split Project ECHO into its parts (online delivery, case discussion, mentoring, peer network and who leads) so we can see which parts matter most.</p>';
+      '<p><b>Project ECHO</b> (Extension for Community Healthcare Outcomes) is a model of online training in which a specialist team, the hub, meets health workers at many sites through regular video sessions. Each session has a short talk followed by discussion of real patient cases brought by participants. ECHO is one option under delivery mode.</p>';
   });
 
   D.domains.forEach(function (d, di) {

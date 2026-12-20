@@ -10,7 +10,7 @@ window.SCORECARD_DATA = {
       { n: 18, name: "Travel required", desc: "How far you must travel to take part.", levels: ["No travel", "Local venue in your town", "Travel to the regional or national capital"] }
     ]},
     { id: "access", name: "Delivery and access", features: [
-      { n: 1,  name: "Delivery mode", desc: "How the training is delivered.", levels: ["In-person workshop", "Blended: in-person start, then online sessions", "Fully online, live video sessions"] },
+      { n: 1,  name: "Delivery mode", desc: "How the training is delivered. Project ECHO is a model in which a specialist team (the hub) meets health workers at many sites through regular video sessions, each with a short talk and discussion of real patient cases.", levels: ["In-person workshop", "Blended: in-person start, then online sessions", "Fully online, live video sessions", "Project ECHO tele-mentoring: regular online sessions with a specialist team, built around cases from participants"] },
       { n: 2,  name: "How you join online sessions", desc: "The tool used to join.", levels: ["One-click link sent by WhatsApp", "Video app that needs an account and login", "Audio dial-in available if video fails"] },
       { n: 3,  name: "Live or recorded", desc: "Whether you must attend live or can watch later.", levels: ["Live only", "Live, with recordings you can download and watch offline", "Recorded only, self-paced"] },
       { n: 16, name: "Where you join from", desc: "The place you take part from.", levels: ["Your own phone, from anywhere", "A shared room at your facility, with colleagues", "A regional training centre"] },

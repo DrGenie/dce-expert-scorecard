@@ -49,7 +49,8 @@
     1: [ /* delivery mode */
       function () { return person(16, 26) + person(32, 26) + '<rect x="6" y="36" width="36" height="4" rx="1"/>'; },
       function () { return person(12, 22, .8) + laptop(22, 14) + '<path d="M17 36h14" stroke="' + A + '" stroke-dasharray="2 3"/>'; },
-      function () { return laptop(11, 12) + '<circle cx="24" cy="18" r="3" fill="' + A + '" stroke="none"/><path d="M19 26c1-3 9-3 10 0" stroke="' + A + '"/>'; }],
+      function () { return laptop(11, 12) + '<circle cx="24" cy="18" r="3" fill="' + A + '" stroke="none"/><path d="M19 26c1-3 9-3 10 0" stroke="' + A + '"/>'; },
+      function () { return node(24, 22, 1) + '<circle cx="24" cy="22" r="7" stroke="' + A + '"/>' + node(8, 8) + node(40, 8) + node(8, 38) + node(40, 38) + '<path d="M11 11l8 7M37 11l-8 7M11 35l8-8M37 35l-8-8" stroke-width="1.5"/>'; }],
     2: [
       function () { return bubble(8, 8, 32, 22) + '<path d="M17 19h8M21 15l4 4-4 4" stroke="' + A + '"/>'; },
       function () { return laptop(11, 10) + '<rect x="19" y="15" width="10" height="7" rx="1.5"/><path d="M21 15v-2a3 3 0 0 1 6 0v2"/>'; },
